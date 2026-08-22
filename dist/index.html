@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#121212" />
+    <title>ComicViewer</title>
+    <script type="module" crossorigin src="/assets/index-BWij8rOK.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-Dkn3kgTF.css">
+  </head>
+  <!-- Default class controls-active so overlays are visible on startup -->
+  <body class="controls-active">
+    <div id="app" style="width: 100vw; height: 100vh; overflow: hidden; position: relative; background: #121212;">
+      
+      <!-- ================= MAIN CONTENT (BACKGROUND) ================= -->
+      <main id="main-content" style="width: 100%; height: 100%; position: absolute; top: 0; left: 0;">
+        
+        <!-- Welcome Empty State -->
+        <div id="welcome-screen" style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; color: #666;">
+          <h1 style="font-size: 2rem; margin-bottom: 1rem; color: #444;">ComicViewer</h1>
+          <p style="font-size: 1.1rem;">Select a source from the top menu or drop a file here to begin</p>
+        </div>
+
+        <!-- Viewer Container -->
+        <div id="viewer" style="display: none; position: absolute; top: 0; bottom: 0; left: 0; right: 0;">
+          <div id="pages-container" style="display: flex; justify-content: center; align-items: center; position: absolute; top: 0; bottom: 0; left: 0; right: 0; overflow: hidden;">
+            <img id="viewer-img1" style="display: none; object-fit: contain; max-width: 100%; max-height: 100%; min-width: 0;" />
+            <img id="viewer-img2" style="display: none; object-fit: contain; max-width: 100%; max-height: 100%; min-width: 0;" />
+            <div id="viewer-loading" style="display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; align-items: center; justify-content: center; font-size: 24px; color: white; background: rgba(255,255,255,0.1); pointer-events: none;">Extracting Image...</div>
+          </div>
+
+          <!-- Bottom Nav (Viewer Controls) -->
+          <nav id="controls-bottom" class="glass-controls bottom-overlay" style="display: flex; position: absolute; bottom: 0; left: 0; right: 0; z-index: 200; flex-direction: column; align-items: stretch; gap: 8px; padding: 16px 24px;">
+            <!-- Top Row: Progress Bar -->
+            <div style="display: flex; align-items: center; width: 100%;">
+              <button id="prev-btn" class="nav-btn" title="Previous">←</button>
+              <div class="progress-wrapper" style="flex: 1;">
+                <div id="thumb-strip-container">
+                  <div id="thumb-strip"></div>
+                </div>
+                <div id="progress-container" class="custom-progress">
+                  <div id="progress-track">
+                    <div id="progress-thumb"></div>
+                  </div>
+                </div>
+              </div>
+              <button id="next-btn" class="nav-btn" title="Next">→</button>
+            </div>
+
+            <!-- Bottom Row: Page Indicator (Left), Title (Center), Buttons (Right) -->
+            <div style="display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; width: 100%;">
+              <div style="justify-self: start; padding-left: 8px;">
+                <span id="page-indicator" style="font-size: 14px; color: #ccc; font-variant-numeric: tabular-nums;">1 / 1</span>
+              </div>
+              
+              <div style="justify-self: center; min-width: 0; max-width: 100%; display: flex; align-items: center; gap: 8px;">
+                <button id="back-btn" class="icon-btn" title="Close Book" style="width: 24px; height: 24px; font-size: 14px; padding: 0; display: flex; align-items: center; justify-content: center; border: 1px solid var(--glass-border); border-radius: 4px; background: rgba(255,255,255,0.1);">✕</button>
+                <span id="book-title" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; font-size: 14px; color: #ccc;">Title</span>
+              </div>
+
+              <div class="right-group" style="justify-self: end; display: flex; gap: 8px;">
+                <button id="toggle-dir-btn" class="text-btn" title="Toggle Reading Direction">RTL</button>
+                <button id="toggle-mode-btn" class="text-btn" title="Toggle Single/Double Page">Auto</button>
+                <button id="toggle-fs-btn" class="icon-btn" title="Toggle Fullscreen">⛶</button>
+              </div>
+            </div>
+          </nav>
+        </div>
+      </main>
+
+      <!-- ================= OVERLAYS ================= -->
+      
+      <!-- Global Top Nav -->
+      <header id="global-header" class="glass-controls top-overlay" style="position: absolute; top: 0; left: 0; right: 0; z-index: 200; padding: 12px 24px; border-bottom: 1px solid var(--glass-border); display: flex; align-items: center; justify-content: space-between;">
+        <div style="display: flex; align-items: center;">
+          <h2 style="margin: 0; margin-right: 24px; font-size: 1.2rem; background: -webkit-linear-gradient(45deg, #646cff, #a164ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">ComicViewer</h2>
+          
+          <div class="dropdown" style="position: relative;">
+            <button id="source-dropdown-btn" class="primary-btn" style="padding: 6px 12px; font-size: 0.9rem;">Source ▼</button>
+            <div id="source-dropdown-menu" class="glass-panel" style="display: none; position: absolute; top: 100%; left: 0; margin-top: 8px; min-width: 250px; flex-direction: column; gap: 8px; padding: 16px; z-index: 300; border: 1px solid var(--glass-border);">
+              <button id="open-btn" class="primary-btn" style="width: 100%;">Open Local Comic</button>
+              <button id="open-folder-btn" class="secondary-btn" style="width: 100%;">Open Local Folder</button>
+              <input type="file" id="file-input" accept=".cbz,.zip,.cbr,.rar,.cb7,.7z" style="display: none;" />
+              <input type="file" id="folder-input" webkitdirectory directory style="display: none;" />
+              
+              <div class="divider" style="margin: 8px 0; color: #888; text-align: center; font-size: 0.8rem; position: relative;">
+                <span style="background: var(--glass-bg); padding: 0 8px; position: relative; z-index: 1;">WebDAV Servers</span>
+                <div style="position: absolute; top: 50%; left: 0; right: 0; height: 1px; background: var(--glass-border); z-index: 0;"></div>
+              </div>
+              
+              <div id="webdav-sites-container" class="sites-list" style="display: flex; flex-direction: column; gap: 8px;">
+                <!-- Saved sites injected here -->
+              </div>
+              <button id="add-webdav-btn" class="secondary-btn" style="width: 100%;">+ Add WebDAV Server</button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Left Sidebar (File Browser) -->
+      <!-- top: 65px avoids covering the top nav -->
+      <aside id="left-sidebar" class="glass-controls left-overlay" style="display: none; position: absolute; top: 65px; bottom: 0; left: 0; width: 60vw; max-width: 800px; z-index: 150; border-right: 1px solid var(--glass-border); border-top: 1px solid var(--glass-border); flex-direction: column;">
+        <div id="file-browser-screen" style="display: flex; flex-direction: column; height: 100%; padding: 16px;">
+          <div class="browser-header" style="border-bottom: 1px solid var(--glass-border); padding-bottom: 8px; margin-bottom: 8px; display: flex; align-items: center; gap: 8px;">
+            <button id="browser-up-btn" class="icon-btn" title="Up one level" style="padding: 4px; border: 1px solid var(--glass-border);">↑</button>
+            <span id="browser-path" class="path-text" style="font-size: 0.9rem; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">/</span>
+          </div>
+          <div class="browser-toolbar" style="display: flex; gap: 4px; padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.1); font-size: 11px; align-items: center; margin-bottom: 8px;">
+            <input type="text" id="browser-filter-input" placeholder="Filter..." class="input-field" style="flex: 1; padding: 4px 8px; font-size: 12px; min-width: 0;" />
+            <button id="sort-name-btn" class="sort-btn active" data-sort="name">Name <span>▲</span></button>
+            <button id="sort-date-btn" class="sort-btn" data-sort="date">Date <span></span></button>
+            <button id="sort-size-btn" class="sort-btn" data-sort="size">Size <span></span></button>
+          </div>
+          <div id="browser-loading" style="display: none; padding: 8px; text-align: center; color: #888;">Loading...</div>
+          <div id="browser-list" class="browser-list" style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; padding-bottom: 400px;">
+            <!-- Directory contents injected here -->
+          </div>
+        </div>
+      </aside>
+
+      <!-- WebDAV Add Site Dialog -->
+      <div id="webdav-dialog" class="modal-overlay" style="display: none;">
+        <div class="glass-panel modal-content">
+          <h2>Add WebDAV Server</h2>
+          <input type="text" id="webdav-name" placeholder="Display Name (e.g. My NAS)" class="input-field" />
+          <input type="url" id="webdav-url" placeholder="Server URL (e.g. https://nas.local/dav/)" class="input-field" />
+          <input type="text" id="webdav-user" placeholder="Username" class="input-field" />
+          <input type="password" id="webdav-pass" placeholder="Password" class="input-field" />
+          <div class="modal-actions">
+            <button id="webdav-cancel-btn" class="secondary-btn">Cancel</button>
+            <button id="webdav-save-btn" class="primary-btn">Save</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Global Loading Indicator -->
+      <div id="loading-indicator" class="modal-overlay" style="display: none;">
+        <div class="glass-panel">
+          <h2 style="margin-bottom: 10px;">Processing...</h2>
+          <p id="loading-text" style="color: #a0a0a0;">Extracting archive... Please wait.</p>
+        </div>
+      </div>
+
+    </div>
+  </body>
+</html>

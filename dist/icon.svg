@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#121212" rx="100"/>
+  <path d="M150 150 L362 150 L362 362 L150 362 Z" fill="none" stroke="#646cff" stroke-width="40" stroke-linejoin="round"/>
+  <text x="256" y="280" font-family="sans-serif" font-size="120" fill="#646cff" text-anchor="middle" font-weight="bold">CV</text>
+</svg>
