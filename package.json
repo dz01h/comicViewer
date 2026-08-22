@@ -1,0 +1,21 @@
+{
+  "name": "comicviewer",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "postinstall": "shx mkdir -p public/libarchive.js && shx cp -r node_modules/libarchive.js/dist/* public/libarchive.js/"
+  },
+  "devDependencies": {
+    "shx": "^0.4.0",
+    "vite": "^8.0.12"
+  },
+  "dependencies": {
+    "@zip.js/zip.js": "^2.8.33",
+    "libarchive.js": "^2.0.2",
+    "webdav": "^5.10.0"
+  }
+}

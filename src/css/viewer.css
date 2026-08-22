@@ -1,0 +1,144 @@
+/* Viewer */
+#viewer {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+}
+
+#pages-container {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+
+#viewer-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Thumbnail Strip (Top Layer) */
+#thumb-strip-container {
+  width: 100%;
+  height: 250px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none; /* Hide scrollbar for Firefox */
+  scroll-behavior: smooth; /* For smooth centering */
+}
+#thumb-strip-container::-webkit-scrollbar {
+  display: none; /* Hide scrollbar for Chrome/Safari */
+}
+
+#thumb-strip {
+  display: flex;
+  align-items: flex-end;
+  height: 100%;
+  gap: 4px;
+  /* Padding allows first/last items to be scrolled to the exact center of the screen */
+  padding: 0 50vw; 
+}
+
+.thumb {
+  height: 180px;
+  width: 140px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.05);
+  transition: transform 0.2s cubic-bezier(0.25, 1, 0.5, 1), margin 0.2s;
+  transform-origin: bottom center;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 11px;
+  text-align: center;
+  padding: 8px;
+  word-break: break-all;
+  box-sizing: border-box;
+}
+
+.thumb img {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.thumb img[src] {
+  opacity: 1;
+}
+
+/* macOS Dock Hover Effect */
+.thumb:hover {
+  transform: scale(1.5);
+  z-index: 10;
+  margin: 0 25px;
+}
+
+/* Adjacent sibling BEFORE hovered item */
+.thumb:has(+ .thumb:hover) {
+  transform: scale(1.25);
+  z-index: 5;
+  margin-right: 12px;
+}
+
+/* Adjacent sibling AFTER hovered item */
+.thumb:hover + .thumb {
+  transform: scale(1.25);
+  z-index: 5;
+  margin-left: 12px;
+}
+
+.thumb.active {
+  border: 2px solid var(--accent-color);
+  box-shadow: 0 0 15px var(--accent-color);
+}
+
+.custom-progress {
+  flex-grow: 1;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  position: relative;
+}
+
+#progress-track {
+  width: 100%;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 3px;
+  position: relative;
+}
+
+#progress-thumb {
+  height: 100%;
+  background: var(--accent-color);
+  border-radius: 3px;
+  position: absolute;
+  top: 0;
+  transition: background 0.2s;
+}
+
+.custom-progress:hover #progress-thumb {
+  background: var(--accent-hover);
+}
+
+
+
+#book-title {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
